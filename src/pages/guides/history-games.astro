@@ -1,0 +1,144 @@
+---
+// English-only editorial guide (8 Dec 2026). Listed in the English pages sitemap without hreflang alternates.
+export const prerender = true;
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { SITE } from '../../lib/site';
+
+const path = '/guides/history-games/';
+const title = 'History Games: Free Quizzes and Puzzles Online';
+const description = 'The best free history games in your browser: quizzes, ancient-world puzzles and mahjong, plus a daily photo game where you guess the place and the year.';
+const faq = [
+  { q: 'Are these history games free?', a: 'Yes. Every game on Pixuvo runs in the browser for free, with no download and no sign-up. PastGuess is free as well and needs no account for the daily round.' },
+  { q: 'Which history game is best for kids?', a: 'Younger kids usually enjoy the jigsaw puzzles and Ancient Aztec Coloring, because they need no reading. Quizzes suit kids who already learn history at school.' },
+  { q: 'Do history games actually teach anything?', a: 'They are not a replacement for school, but quizzes make you recall dates and events, and photo games train you to look for clues. Both are good ways to make facts stick.' },
+  { q: 'How long does a round take?', a: 'A quiz or a jigsaw takes a few minutes. The PastGuess daily round has five photographs, and its Sprint mode gives you a single photograph and one minute.' },
+];
+const img = `${SITE.url}/guides/history-games.jpg`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'History games: quizzes, puzzles and a daily photo challenge',
+    description,
+    image: [img],
+    datePublished: '2026-12-08',
+    dateModified: '2026-12-08',
+    inLanguage: 'en',
+    mainEntityOfPage: `${SITE.url}${path}`,
+    author: { '@type': 'Organization', name: 'Pixuvo', url: SITE.url },
+    publisher: { '@type': 'Organization', name: 'Pixuvo', url: SITE.url },
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base title={title} description={description} path={path} alternates={['en']} ogImage={img} ogType="article" jsonLd={jsonLd}>
+  <div class="wrap">
+    <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'History games', href: path }]} />
+    <article class="doc">
+      <div class="page-head">
+        <h1>History games: quizzes, puzzles and a daily photo challenge</h1>
+        <p class="lead">Updated 8 December 2026 · Pixuvo editors</p>
+      </div>
+      <img src="/guides/history-games.webp" width="1200" height="630" alt="A magnifying glass resting on an old world map" style="width:100%;height:auto;border-radius:12px" fetchpriority="high" />
+      <p style="font-size:13px;opacity:.75;margin-top:4px">Photo: Monstera Production / Pexels</p>
+
+      <p>
+        History at school can feel like a long list of names and dates. History in a game feels different: you are racing a clock, chasing a high score or
+        trying to beat yesterday's result. That small push is often enough to make a fact stick. This guide picks the history games on Pixuvo that are worth
+        your time, explains what each one is good for, and points you to one daily challenge outside Pixuvo that history fans keep coming back to.
+      </p>
+      <p>All the games below are free and run in the browser. There is nothing to install and no account to create.</p>
+
+      <h2>Four kinds of history games</h2>
+      <p>History games fall into a few clear groups. Knowing which group you like saves you from clicking through dozens of titles.</p>
+      <ul>
+        <li><strong>Quizzes</strong> test what you already know: dates, events, rulers and wars. They are the closest thing to revision for a history test.</li>
+        <li><strong>Themed puzzles</strong>, such as jigsaws and mahjong, use pictures and symbols from ancient Egypt, Rome or the Viking age. You learn less, but you spend time with the look of an era.</li>
+        <li><strong>Colouring games</strong> are the gentlest way in for small children, who cannot read questions yet.</li>
+        <li><strong>Photo guessing games</strong> show you a real historical photograph and ask where and when it was taken. They train observation more than memory.</li>
+      </ul>
+
+      <h2>Our picks on Pixuvo</h2>
+      <table>
+        <thead><tr><th>Game</th><th>Type</th><th>Era or theme</th><th>Good for</th></tr></thead>
+        <tbody>
+          <tr><td><a href="/games/ultimate-history-quiz/">Ultimate History Quiz</a></td><td>quiz</td><td>world history</td><td>teens and adults</td></tr>
+          <tr><td><a href="/games/world-history-important-dates/">World History Important Dates</a></td><td>quiz</td><td>key dates</td><td>revision before a test</td></tr>
+          <tr><td><a href="/games/ancient-wonders-jigsaw/">Ancient Wonders Jigsaw</a></td><td>jigsaw</td><td>ancient world</td><td>all ages</td></tr>
+          <tr><td><a href="/games/egypt-cleopatra-jigsaw/">Egypt Cleopatra Jigsaw</a></td><td>jigsaw, 64 pieces</td><td>ancient Egypt</td><td>patient puzzlers</td></tr>
+          <tr><td><a href="/games/ancient-egypt-mahjong/">Ancient Egypt Mahjong</a></td><td>mahjong, 100+ layouts</td><td>ancient Egypt</td><td>long sessions</td></tr>
+          <tr><td><a href="/games/roman-mahjong/">Roman Mahjong</a></td><td>mahjong solitaire</td><td>ancient Rome</td><td>a calm break</td></tr>
+          <tr><td><a href="/games/medieval-vikings-jigsaw/">Medieval Vikings Jigsaw</a></td><td>jigsaw, 12 images</td><td>Viking age</td><td>kids who like Vikings</td></tr>
+          <tr><td><a href="/games/ancient-aztec-coloring/">Ancient Aztec Coloring</a></td><td>colouring, 8 pictures</td><td>Aztec empire</td><td>young children</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Quizzes: the quickest way to check what you know</h3>
+      <p>
+        <a href="/games/world-history-important-dates/">World History Important Dates</a> asks you to match key events to their dates, which is exactly the
+        skill that history tests check. Play a round before you study and again after, and you will see what went in. <a href="/games/ultimate-history-quiz/">Ultimate History Quiz</a>
+        covers a broader range of questions. If you run out of history questions, there are more general-knowledge games in our <a href="/quiz-games/">quiz games</a>.
+      </p>
+
+      <h3>Puzzles and mahjong: time with an era</h3>
+      <p>
+        Jigsaws and mahjong do not teach dates, but they put the art and symbols of a period in front of you for a long time. <a href="/games/ancient-egypt-mahjong/">Ancient Egypt Mahjong</a>
+        has more than a hundred layouts, so it lasts for weeks. <a href="/games/egypt-cleopatra-jigsaw/">Egypt Cleopatra Jigsaw</a> has 64 pieces, and
+        <a href="/games/medieval-vikings-jigsaw/">Medieval Vikings Jigsaw</a> lets you choose from 12 pictures. A good trick for kids: after finishing a
+        picture, look up one thing you saw in it, such as a pyramid, a longship or a Roman helmet. More puzzles are in <a href="/jigsaw-games/">jigsaw games</a>
+        and <a href="/mahjong-games/">mahjong games</a>.
+      </p>
+
+      <h3>Colouring for the youngest</h3>
+      <p>
+        <a href="/games/ancient-aztec-coloring/">Ancient Aztec Coloring</a> has eight pictures to colour against the clock. It needs no reading at all,
+        which makes it a friendly first step into history for preschoolers. Parents can find more advice on games for children on our <a href="/parents/">page for parents</a>.
+      </p>
+
+      <h2>A daily photo challenge: guess where and when</h2>
+      <p>
+        Photo guessing is the newest type of history game and, for many players, the most addictive. You see a real photograph from an archive and work
+        out where in the world it was taken and in which year. A tram, a shop sign, the cut of a coat or the way a street is paved can all give it away.
+      </p>
+      <p>
+        Our favourite is <a href="https://pastguess.com/">PastGuess, a daily history guessing game</a>. Every day it shows the same five archival photographs to
+        everyone. For each one you drop a pin on the world map and set the year on a timeline that runs from 1850 to today. The photographs are real archive
+        images with a documented date and place; the site says it uses no AI images, no colourisation and no retouching. You do not need an account to play
+        the daily round, and a new set arrives at midnight UTC.
+      </p>
+      <p>Beyond the daily round there is a one-minute Sprint with a single photograph, a Classic mode where you choose the period, a Party mode for up to six friends and a head-to-head Duel.</p>
+
+      <h3>How the scoring works: a worked example</h3>
+      <p>
+        Each PastGuess round is worth up to 10,000 points, split evenly between the place and the year. Points fall away smoothly the further off you are,
+        so a rough guess still scores. The site publishes this example:
+      </p>
+      <table>
+        <thead><tr><th>Your guess</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td>250 km from the real place</td><td>4,231 of 5,000</td></tr>
+          <tr><td>8 years off</td><td>2,933 of 5,000</td></tr>
+          <tr><td><strong>Round total</strong></td><td><strong>7,164 of 10,000</strong></td></tr>
+        </tbody>
+      </table>
+      <p>
+        The lesson from the numbers: in this example, being 8 years off cost more than being 250 km off. Spend a few extra seconds on the year. Look for
+        clues that date a picture, such as cars, clothes and signs, before you commit.
+      </p>
+
+      <h2>Tips for playing history games with kids</h2>
+      <ol>
+        <li><strong>Match the game to the age.</strong> Colouring and jigsaws for the youngest, quizzes from the age when history is taught at school.</li>
+        <li><strong>Play together.</strong> A photo round is more fun when you argue about the clues. It also turns screen time into a conversation.</li>
+        <li><strong>Follow up.</strong> When a game shows something new, look it up together afterwards. One question per game is enough.</li>
+        <li><strong>Keep sessions short.</strong> One daily photo round or a single quiz is plenty. Short, regular play beats a long weekend binge.</li>
+      </ol>
+
+      <h2>Frequently asked questions</h2>
+      {faq.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+
+      <p>Looking for something else? Browse all <a href="/educational-games/">educational games</a> or <a href="/puzzle-games/">puzzle games</a> on Pixuvo.</p>
+    </article>
+  </div>
+</Base>

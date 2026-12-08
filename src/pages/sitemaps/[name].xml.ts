@@ -17,6 +17,8 @@ const STATIC_PAGES: Array<[string, string]> = [
   ['/', ''], ['/games/', ''], ['/categories/', '2026-10-02'], ['/new-games/', ''],
   ['/parents/', '2026-10-02'], ['/about/', '2026-10-02'], ['/contact/', '2026-10-02'], ['/privacy/', '2026-10-02'], ['/cookies/', '2026-10-02'], ['/terms/', '2026-10-02'], ['/copyright/', '2026-10-02'],
 ];
+// English-only editorial guides: no translations, so no hreflang alternates.
+const EN_GUIDES: Array<[string, string]> = [['/guides/history-games/', '2026-12-08']];
 
 const abs = (p: string) => `https://pixuvo.com${esc(p)}`;
 const alternates = (path: string) =>
@@ -57,7 +59,8 @@ export const GET: APIRoute = async ({ params }) => {
   }
   if (kind === 'pages') {
     const [r] = await db.all<{ last: string | null }>("SELECT max(added_at) AS last FROM games WHERE status = 'published'");
-    return urlset(STATIC_PAGES.map(([p, d]) => url(lang, p, d || day(r?.last), true)), true);
+    const guides = lang === DEFAULT_LANG ? EN_GUIDES.map(([p, d]) => url(lang, p, d, false)) : [];
+    return urlset([...STATIC_PAGES.map(([p, d]) => url(lang, p, d || day(r?.last), true)), ...guides], true);
   }
   if (kind === 'categories') {
     const cats = (await categoriesCached(db)).filter((c) => c.count >= MIN_CATEGORY_GAMES);
