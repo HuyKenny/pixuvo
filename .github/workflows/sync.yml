@@ -13,6 +13,10 @@ on:
         description: 'Quick fix: no feed import and no D1 writes - only re-render + deploy'
         type: boolean
         default: false
+      max_writes:
+        description: 'Override PIXUVO_MAX_WRITES (D1 push budget), e.g. for a one-off catch-up run. Blank = default 30000.'
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -43,6 +47,7 @@ jobs:
           PLAYGAMA_CLID: ${{ secrets.PLAYGAMA_CLID }}
           GAMEMONETIZE_FEED_URL: ${{ secrets.GAMEMONETIZE_FEED_URL }}
           TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
+          PIXUVO_MAX_WRITES: ${{ (github.event_name == 'workflow_dispatch' && inputs.max_writes) || '' }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: import-report, path: .static-work/import-report.json, if-no-files-found: ignore, retention-days: 30 }
