@@ -5,6 +5,10 @@ name: Sync and publish
 # -> deploy pixuvo-z01..zNN (/games/ + language dirs), pixuvo-static (pixuvo.com/*) and the API Worker (/api/*).
 # Manual "quick" run = rychlá cesta for CSS/JS/template/text fixes: no feeds, no D1 writes, just re-render + deploy.
 on:
+  # Publish an explicitly requested static release without importing feeds.
+  push:
+    branches: [main]
+    paths: ['scripts/static/release.txt']
   schedule:
     - cron: '20 3 * * 1,4'
   workflow_dispatch:
@@ -37,7 +41,7 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - name: Import + render + deploy
-        run: scripts/static/build.sh ${{ (github.event_name == 'workflow_dispatch' && inputs.quick) && 'quick' || 'full' }}
+        run: scripts/static/build.sh ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.quick)) && 'quick' || 'full' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
