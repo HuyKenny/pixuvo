@@ -1,5 +1,7 @@
 ---
 /** Page 1 of a category or a curated SEO landing, from the build snapshot (prerendered for every language). */
+import GuidePicks from '../components/GuidePicks.astro';
+import OriginalPicks from '../components/OriginalPicks.astro';
 import CategoryView from '../components/CategoryView.astro';
 import { snapshot } from '../lib/snapshot';
 import { landingCategories } from '../lib/catalog';
@@ -60,4 +62,7 @@ if (kind === 'category') {
   };
 }
 ---
-<CategoryView {...view} />
+<CategoryView {...view}>
+  {i.lang === 'en' && kind === 'category' && <GuidePicks category={slug} />}
+  {i.lang === 'en' && slug === 'puzzle' && <OriginalPicks />}
+</CategoryView>

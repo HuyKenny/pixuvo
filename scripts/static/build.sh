@@ -92,6 +92,8 @@ fi
 rm -f "$WORK/before.sqlite"
 
 step "snapshot + build"
+# SEO filtering must never remove a game from the static deployment.
+python3 scripts/static/catalog.py "$SQLITE" "$WORK/catalog.txt"
 DV=$(python3 -c "import sqlite3,sys; r=sqlite3.connect(sys.argv[1]).execute(\"SELECT value FROM site_settings WHERE key='data_version'\").fetchone(); print(r[0] if r else 0)" "$SQLITE")
 SHA=${GITHUB_SHA:-$(git rev-parse HEAD)}
 pnpm exec tsx scripts/snapshot.ts --target local --games 3000 | tail -2
@@ -125,7 +127,7 @@ for b in ${BASES//,/ }; do
   done
 done
 echo "$N dev servers ready"
-python3 -u scripts/static/zmraz.py crawl pixuvo.com --base "$BASES" --out "$OUT" --extra-until 200000 \
+python3 -u scripts/static/zmraz.py crawl pixuvo.com --base "$BASES" --out "$OUT" --catalog "$WORK/catalog.txt" --extra-until 200000 \
   --extra-skip '^(/[a-z]{2}(-han[st])?)?/(games/[^/]+/|([^/]+/)*page/[0-9]+/|random/)$' \
   --limit 200000 --workers "${PIXUVO_CRAWL_WORKERS:-$((N * 4))}" | grep -E "souborů|^\{" | awk 'NR % 20 == 0 || /^\{/' || true
 python3 scripts/static/publish_static.py finish --out "$OUT" --base "http://127.0.0.1:$PORT" --client dist/client

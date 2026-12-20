@@ -1,0 +1,11 @@
+---
+import { snapshotGames } from '../lib/snapshot';
+import { gamePath } from '../lib/site';
+interface Props { category?: string }
+const { category } = Astro.props;
+const picks = snapshotGames.filter(g=>g.editorial?.summary.trim() && g.editorial.howTo.trim() && (!category || g.categories.some(c=>c.slug===category))).slice(0,8);
+---
+{picks.length>0 && <section class="section">
+  <div class="section-head"><h2>Games with tips and controls</h2><a href="/guides/">All guides →</a></div>
+  <div class="chips">{picks.map(g=><a class="chip" href={gamePath(g.slug)}>{g.title}</a>)}</div>
+</section>}

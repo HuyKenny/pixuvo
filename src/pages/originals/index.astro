@@ -1,0 +1,18 @@
+---
+export const prerender = true;
+import Base from '../../layouts/Base.astro';
+import OriginalPicks from '../../components/OriginalPicks.astro';
+---
+<Base title="Pixuvo Originals | Free browser puzzles with hints" description="Play Glow Orchard and Tide Courier. Try 24 original puzzle boards with undo, a shortest move target and hints that adapt to your moves." path="/originals/" alternates={['en']}>
+  <div class="wrap section">
+    <h1>Pixuvo Originals</h1>
+    <p>Two puzzle games made for Pixuvo. Pick any level, solve it at your own pace and try to match the shortest solution.</p>
+    <OriginalPicks />
+    <div class="prose">
+      <h2>Which puzzle should I try first?</h2>
+      <p>In Glow Orchard, the order of your taps makes no difference. Try swapping two taps to see why. In Tide Courier, reversing two turns can leave you on the other side of the map. Every board starts the same way for everyone, so friends can compare routes by level number.</p>
+      <p>Share a level by sending a friend the game link and the number from the level menu. Both games run here in the browser, with no account, download or time limit.</p>
+    </div>
+    <nav class="chips" aria-label="Explore Pixuvo"><a class="chip" href="/puzzle-games/">More puzzle games</a><a class="chip" href="/guides/">Game guides</a></nav>
+  </div>
+</Base>

@@ -74,12 +74,14 @@ for (const d of details) {
   d.editorial = en ? parseEditorial(en) : null;
   d.editorialLangs = mine.map((r) => r.lang);
 }
+const withGuides = new Set(details.filter(d => d.editorial).map(d => d.id));
 // Related games for static pages: same primary category (its top list), never the game itself, rotated by id.
 for (const d of details) {
   const pool = (d.primaryCategory ? categoryPages[d.primaryCategory.slug] : featured) ?? featured;
   const others = pool.filter((g) => g.id !== d.id);
   const start = others.length ? d.id % others.length : 0;
-  d.related = [...others.slice(start), ...others.slice(0, start)].slice(0, 24);
+  d.related = [...others.slice(start), ...others.slice(0, start)]
+    .sort((a,b) => Number(withGuides.has(b.id)) - Number(withGuides.has(a.id))).slice(0, 24);
 }
 // Neighbours (next games of the primary category by id, wrapping): one id list per category, cards in batches.
 const catIdBySlug = new Map(categories.map((c) => [c.slug, c.id]));

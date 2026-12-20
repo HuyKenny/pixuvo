@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import GameGrid from '../components/GameGrid.astro';
 import CategoryBar from '../components/CategoryBar.astro';
+import OriginalPicks from '../components/OriginalPicks.astro';
+import GuidePicks from '../components/GuidePicks.astro';
 import Hero from '../components/Hero.astro';
 import StatCards from '../components/StatCards.astro';
 import CategoryTiles from '../components/CategoryTiles.astro';
@@ -52,6 +54,7 @@ const ld = [
           <a class="qchip" href="/games/#controls=mouse"><span aria-hidden="true">🖱️</span>{t('home.quickMouse')}</a>
           <a class="qchip" href="/games/#style=3d"><span aria-hidden="true">🧊</span>{t('home.quick3d')}</a>
           <a class="qchip" href="/games/#style=pixel"><span aria-hidden="true">👾</span>{t('home.quickPixel')}</a>
+          {i.lang === 'en' && <><a class="qchip" href="/originals/">Pixuvo Originals</a><a class="qchip" href="/guides/">Game guides</a></>}
           <a class="qchip" href="/new-games/"><span aria-hidden="true">🆕</span>{t('home.quickNew')}</a>
         </nav>
 
@@ -83,6 +86,13 @@ const ld = [
       </div>
     </div>
 
+    {i.lang === 'en' && <>
+      <section class="section">
+        <div class="section-head"><h2><a href="/originals/">Pixuvo Originals</a></h2></div>
+        <OriginalPicks />
+      </section>
+      <GuidePicks />
+    </>}
     <section class="section" aria-labelledby="cats-h">
       <div class="section-head"><h2 id="cats-h"><img src={uiIcon('sparkles')} alt="" width="30" height="30" />{t('home.topCategories')}</h2><a href="/categories/">{t('nav.allCategories')}</a></div>
       <CategoryTiles tiles={tiles} />

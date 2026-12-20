@@ -452,6 +452,7 @@ def main():
     ap.add_argument("--no-go", action="store_true", help="skip /go/ exits (generate them with go-z-d1.py)")
     ap.add_argument("--skip", action="append", default=[], metavar="PREFIX",
                     help="extra path prefix not to fetch, repeatable (e.g. --skip /img/ when thumbnails live on R2)")
+    ap.add_argument("--catalog", help="Additional published paths that should remain playable outside public sitemaps")
     ap.add_argument("--extra-skip", help="regex of discovered (non-sitemap) page paths never fetched")
     ap.add_argument("--base", help="origin to fetch from instead of https://<domain> (e.g. http://127.0.0.1:8787)")
     ap.add_argument("--exits", default="/go/", help="comma list of exit prefixes fetched beyond --extra-until (e.g. /go/,/akce/)")
@@ -476,6 +477,9 @@ def main():
             n = fz.norm(u, fz.base + "/")
             if n:
                 paths.append(n)
+        if a.catalog:
+            paths.extend(Path(a.catalog).read_text().splitlines())
+            paths = list(dict.fromkeys(paths))
         slash = sum(1 for p in paths if p.endswith("/") and p != "/")
         fz.trailing = slash > len(paths) / 2
         start = ["/", "/robots.txt", "/favicon.ico", "/favicon.svg", "/manifest.webmanifest", "/ads.txt"]

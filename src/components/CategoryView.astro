@@ -83,6 +83,7 @@ const filterable = p.filterable !== false;
         <div id="game-pager"><Pagination page={p.page} pages={p.pages} href={(n) => categoryPath(p.slug, n)} label={t('cat.pagesLabel', gv)} /></div>
       </div>
     </div>
+    <slot />
     {subs.length > 0 && filterable && !(p.page === 1 && p.content?.subs?.length) && (
       <section class="section" aria-labelledby="sub-h">
         <div class="section-head"><h2 id="sub-h">{t('cat.explore', gv)}</h2></div>

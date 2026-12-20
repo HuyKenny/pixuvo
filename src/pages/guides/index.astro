@@ -1,0 +1,28 @@
+---
+export const prerender = true;
+import Base from '../../layouts/Base.astro';
+import { snapshotGames } from '../../lib/snapshot';
+import { gamePath } from '../../lib/site';
+const games = snapshotGames.filter(g=>g.editorial?.summary.trim() && g.editorial.howTo.trim()).sort((a,b)=>a.title.localeCompare(b.title,'en'));
+const groups = new Map<string,typeof games>();
+for (const game of games) {
+  const cat = game.primaryCategory?.name ?? 'More games';
+  if(!groups.has(cat))groups.set(cat,[]);
+  groups.get(cat)!.push(game);
+}
+const topics = [...groups].sort(([a],[b])=>a.localeCompare(b,'en'));
+---
+<Base title="Game guides, controls and tips | Pixuvo" description="Browse games with controls and practical tips by genre. Choose a guide, read the opening strategy and play on the same page." path="/guides/" alternates={['en']}>
+  <div class="wrap section">
+    <h1>Game guides and controls</h1>
+    <p>Pick a game to see its controls and tips alongside the player. Jump to a genre below or try the first-level solutions for our original puzzles.</p>
+    <div class="chips"><a class="chip" href="/originals/glow-orchard/">Glow Orchard</a><a class="chip" href="/originals/tide-courier/">Tide Courier</a><a class="chip" href="/guides/history-games/">History games guide</a></div>
+    <nav class="chips" aria-label="Guide categories">{topics.map(([name,list],n)=><a class="chip" href={'#group-'+n}>{name} ({list.length})</a>)}</nav>
+    {topics.map(([name,list],n)=><section id={'group-'+n}><h2>{name}</h2>
+      <ul>{list.map(g=><li><a href={gamePath(g.slug)}>{g.title}</a></li>)}</ul>
+    </section>)}
+  </div>
+</Base>
+<style>
+.chips{margin:18px 0}section{scroll-margin:100px;margin:32px 0}ul{padding:0;list-style:none;columns:260px;column-gap:26px}li{break-inside:avoid}li a{display:block;font-weight:700;padding:8px 0;overflow-wrap:anywhere}li a:hover{text-decoration:underline}
+</style>

@@ -17,6 +17,8 @@ test.describe('navigation & pages', () => {
     expect(href).toMatch(/^\/games\/[a-z0-9-]+\/$/);
     await cta.click();
     await expect(page).toHaveURL(/\/games\/[a-z0-9-]+\/$/);
+    await expect(page.locator('[data-play]')).toBeVisible();
+    await page.locator('[data-play]').click();
     await expect(page.locator('#stage iframe')).toHaveCount(1);
   });
 
@@ -181,9 +183,13 @@ test.describe('filters', () => {
 });
 
 test.describe('game page & player', () => {
-  test('the (fixture) game loads on its own — one Play inside the game, not two; history updated', async ({ page }) => {
+  test('static preview before play, then one checked start and history updated', async ({ page }) => {
     await page.goto('/racing-games/');
     await page.locator('#game-grid a.card-link').first().click();
+    await expect(page.locator('[data-play]')).toBeVisible();
+    await expect(page.locator('#stage iframe')).toHaveCount(0);
+    await expect(page.locator('[data-stage-msg]')).toBeEmpty();
+    await page.locator('[data-play]').click();
     await expect(page.locator('[data-play]')).toBeHidden();
     const frame = page.frameLocator('#stage iframe');
     await expect(frame.locator('#fixture')).toContainText('Fixture game');
@@ -230,7 +236,7 @@ test.describe('game page & player', () => {
     for (const slug of slugs) {
       await page.goto(`/games/${slug}/`);
       await expect(page.locator('.game-actions .action-btn')).toHaveCount(6);
-      // Game loaded — or, after many starts in one suite, the play rate limit shows our Play button again.
+      // A playable preview must exist before a player starts a session.
       await expect(page.locator('#stage iframe, #stage [data-play]:not([hidden])')).toHaveCount(1);
       const rating = await page.locator('.game-rating').innerText();
       if (!/liked/.test(rating)) expect(rating).toContain('Not rated yet');

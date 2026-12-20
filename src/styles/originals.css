@@ -1,0 +1,36 @@
+.pxgame{box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;padding:18px 16px 21px;max-width:780px;margin:12px auto;color:white;border-radius:26px;background:radial-gradient(ellipse at 70% 8%,#61367c 0,transparent 58%),linear-gradient(160deg,#13173d 10%,#293369 65%,#ad5972);font:800 16px/1.3 Nunito,sans-serif;box-shadow:0 10px 24px #15153224;text-align:center;outline-offset:3px}
+.pxgame *{box-sizing:border-box}
+.pxgame:before,.pxgame:after{position:absolute;content:"";inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle,#fff6b8 1.2px,transparent 2px) 2px 6px/91px 113px,radial-gradient(circle,#fff6b88a 1px,transparent 1.6px) 62px 38px/59px 69px}
+.pxgame:after{top:60%;background:radial-gradient(ellipse at 0% 100%,#1d224b 29%, transparent 29.5%),radial-gradient(ellipse at 109% 100%,#1d224b 32%,transparent 32.4%),radial-gradient(ellipse at 35% 110%,#393463 40%,transparent 40.3%)}
+.pxgame[data-original=tide-courier]{background:linear-gradient(145deg,#172e51,#085c75 66%,#11968e)}
+.pxgame[data-original=tide-courier]:before{background:repeating-radial-gradient(ellipse at 5% 38%, transparent 0 37px,#98f3f414 38px 39px,transparent 40px 58px)}
+.pxgame[data-original=tide-courier]:after{background:none}
+.pxgame button,.pxgame select{font:inherit;cursor:pointer;background:#ffffff1a;border:1px solid #ffffff3d;border-radius:14px;color:#fff;padding:6px 12px;min-height:44px;touch-action:manipulation}
+.pxgame select{background:#1e264b;padding:4px 6px;max-width:34%}
+.pxgame button:disabled{opacity:.55;cursor:default}
+.pxgame button:focus-visible,.pxgame button.pxmark,.pxgame select:focus-visible{outline:3px solid #ffe27f;outline-offset:-3px}
+.pxgame button:not(:disabled):hover{background-color:#ffffff30}
+.pxhead,.pxfoot,.pxdirs{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.pxhead{max-width:530px;justify-content:space-between;margin:auto;gap:4px;font-size:15px}
+.pxhead b{font-size:20px;color:#ffdd79}
+.pxhead .pxbrand{font-size:18px;letter-spacing:-.4px}
+.pxmessage{margin:11px 0;min-height:1.4em;font-size:16px;color:#ffedc8}
+.pxgame .pxboard{margin:0 auto 15px;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:clamp(3px,1vw,8px);width:min(100%,400px);background:#0e15376e;border-radius:22px;border:1px solid #fff3;box-shadow:0 8px 0 #11163166,inset 0 0 28px #12163b35;padding:10px}
+.pxboard>*{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0}
+.pxboard svg{width:91%;height:91%;display:block}
+.pxgame .pxboard button{min-height:0;padding:0;background:#c09eff13;border:1px solid #dea1ff24;border-radius:20%}
+.pxboard [data-kind=lit]{color:#ff9235}
+.pxboard [data-kind=lit] svg{filter:drop-shadow(0 0 7px #ffae21b5)}
+.pxboard [data-kind=dim]{color:#786aa6}
+.pxboard [data-kind=dim] svg{opacity:.8}
+.pxboard [data-kind=dim] path:last-child{display:none}
+.pxgame[data-original=tide-courier] .pxboard{touch-action:none;width:min(100%,390px);background:linear-gradient(125deg,#0f929b,#08628f);gap:2px}
+.pxboard div{background:#42ebe118;border:1px solid #b1fafa29;border-radius:15%}
+.pxboard div span{position:absolute;right:0;top:0;font-size:14px}
+.pxboard div svg{filter:drop-shadow(0 3px 1px #00395466)}
+.pxdirs:not(:empty){margin:0 0 10px}
+.pxgame .pxdirs button{font:700 25px/1 sans-serif;min-width:56px;background:#082c51a1}
+.pxgame [data-hint],.pxgame [data-next]{background:#ffdb75;color:#21254d}
+.pxgame [data-next]:not([hidden]){display:inline-block;margin-bottom:12px}
+.pxgame [data-next]:not([hidden]):hover,.pxgame [data-hint]:not(:disabled):hover{background:#fff0b5}
+@media(max-width:540px){.pxgame{padding:10px 8px 14px;border-radius:18px}.pxhead .pxbrand{display:none}.pxhead,.pxmessage{font-size:14px}.pxgame .pxboard{padding:6px}.pxgame .pxdirs button{min-width:46px}.pxgame button{font-size:14px}}

@@ -1,10 +1,7 @@
 /**
  * Game page behaviour.
- * - The partner game loads on its own when the page opens (partner games have their
- *   own Play button, so a second one here would mean clicking twice), but only after
- *   /api/play confirms the source is still active and permitted (so a revoked game
- *   cannot start even from stale cached HTML). Crawlers get the poster only.
- *   Our Play button appears only when the automatic start fails or after bfcache.
+ * - Show a stable, playable preview to everyone. Request a verified partner
+ *   source only on an explicit start. Keep the consent and revocation checks.
  * - The chosen source is pinned for the browser session (no mid-session switching).
  * - Cross-origin iframe = opaque: we do not claim "loaded" or track playtime.
  * - Leaving the page removes the iframe so sound stops.
@@ -52,7 +49,11 @@ if (stage && data) {
     playBtn.disabled = false;
   };
 
+  let generation = 0;
   async function play() {
+    if (playBtn.disabled || iframe) return;
+    const run = ++generation;
+    playBtn.hidden = true;
     playBtn.disabled = true;
     setMsg(tr('c.loadingGame'));
     let pinned: string | null = null;
@@ -69,13 +70,15 @@ if (stage && data) {
         body: JSON.stringify({ id: data!.id, source: pinned ? Number(pinned) : null }),
       });
     } catch {
+      if (run !== generation) return;
       showPlay();
       setMsg(tr('c.noConnection'));
       return;
     }
     const body = (await res.json().catch(() => ({}))) as Partial<PlayResponse> & { error?: string };
+    if (run !== generation) return;
     if (!res.ok || !body.embedUrl) {
-      if (res.status >= 500 || res.status === 429) showPlay(); // worth another try
+      if (res.status !== 410 && res.status !== 404) showPlay();
       setMsg(`${escapeText(srvMsg(body.error) ?? tr('c.unavailable'))} <a href="${lp('/')}">${escapeText(tr('c.findAnother'))}</a>.`);
       return;
     }
@@ -159,27 +162,22 @@ if (stage && data) {
   }
 
   playBtn.addEventListener('click', play);
-  const BOT = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|headlesschrome\/.*google/i;
-  if (BOT.test(navigator.userAgent)) showPlay();
-  else {
-    playBtn.hidden = true;
-    void play();
-  }
   document.addEventListener('click', (e) => {
     const t = e.target as Element;
     if (t.closest('[data-retry]')) {
       unmount();
       poster.hidden = false;
-      play();
+      showPlay();
+      void play();
     }
   });
   // Stop the game (and its audio) when the page is left or frozen into bfcache.
-  window.addEventListener('pagehide', unmount);
+  window.addEventListener('pagehide', () => { generation++; unmount(); });
   window.addEventListener('pageshow', (e) => {
     if ((e as PageTransitionEvent).persisted && !iframe) {
       poster.hidden = false;
-      playBtn.hidden = true;
-      void play();
+      setMsg('');
+      showPlay();
     }
   });
 

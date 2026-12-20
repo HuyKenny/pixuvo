@@ -1,0 +1,49 @@
+---
+export const prerender = true;
+import Base from '../../layouts/Base.astro';
+import '../../styles/originals.css';
+import { originals } from '../../lib/originals';
+import { canonical } from '../../lib/site';
+export function getStaticPaths() {
+  return originals.map(game => ({ params:{slug:game.slug}, props:{game} }));
+}
+const { game } = Astro.props;
+const { name, slug, intro } = game;
+const path = '/originals/'+slug+'/';
+const shot = '/originals/'+slug+'.webp';
+const ld = [{ '@context':'https://schema.org', '@type':'VideoGame', name, url:canonical(path), description:intro,
+  image:canonical(shot), screenshot:canonical(shot), genre:'Puzzle', gamePlatform:'Web browser', inLanguage:'en',
+  playMode:'SinglePlayer', isAccessibleForFree:true, author:{'@type':'Organization', name:'Pixuvo',url:canonical('/')} }];
+---
+<Base title={name+' | Play the free puzzle and get hints | Pixuvo'} description={intro} path={path} ogImage={canonical(shot)} alternates={['en']} jsonLd={ld} ga={{page_type:'game',game_slug:slug,game_category:'puzzle',game_title:name,provider:'Pixuvo'}}>
+  <article class="wrap original">
+    <a href="/originals/">Pixuvo Originals</a>
+    <h1>{name}</h1>
+    <div class="pxgame" tabindex="0" data-original={slug} role="group" aria-label={name}>
+      <div class="pxhead"><span class="pxbrand">{name}</span>
+        <select aria-label="Level">{Array.from({length:12},(_,i)=><option value={i+1}>Level {i+1}</option>)}</select>
+        <span>Moves <b data-moves>0</b></span><span>Par <b data-best>...</b></span>
+      </div>
+      <p class="pxmessage" role="status">{intro}</p>
+      <noscript>Enable JavaScript to play. The rules and first solution are below.</noscript>
+      <div class="pxboard"></div><div class="pxdirs"></div>
+      <button hidden data-next>Next level</button>
+      <div class="pxfoot"><button data-undo>Undo</button><button data-reset>Restart</button><button data-hint>Hint</button></div>
+    </div>
+    <script type="module" is:inline src="/originals/play.js"></script>
+    <div class="prose">
+      <h2>How to play {name}</h2><p>{game.controls}</p>
+      <p>Par is the shortest solution from the start. Hint calculates a move for your current position. Undo takes back one move. Restart restores this level, and the level menu lets you skip ahead.</p>
+      <details><summary>Show the level 1 solution</summary><p>{game.example}</p></details>
+      <h2>Planning your moves</h2><p>{game.plan}</p><p>{game.stuck}</p>
+      <details><summary>See level 7 in play</summary><img src={shot} alt={game.alt} loading="lazy" /></details>
+    </div>
+    <nav class="chips" aria-label="More games">
+      {originals.filter(o=>o.slug!==slug).map(o=><a class="chip" href={'/originals/'+o.slug+'/'}>Play {o.name}</a>)}
+      <a class="chip" href="/puzzle-games/">More puzzle games</a><a class="chip" href="/guides/">Game guides</a>
+    </nav>
+  </article>
+</Base>
+<style>
+.original{max-width:820px;margin:20px auto 42px}.original h1{margin-top:5px}.original summary{font-weight:800;cursor:pointer;padding:12px 0}.original .chips{margin-top:24px}.original img{width:100%;border-radius:16px}
+</style>

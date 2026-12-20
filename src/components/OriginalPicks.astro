@@ -1,0 +1,16 @@
+---
+import { originals } from '../lib/originals';
+---
+<div class="originals">
+  {originals.map(g=><a href={'/originals/'+g.slug+'/'}>
+    <img src={'/originals/'+g.slug+'.webp'} loading="lazy" alt={g.alt}/>
+    <div><h3>{g.name}</h3><p>{g.intro}</p><strong>Play now →</strong></div>
+  </a>)}
+</div>
+<style>
+.originals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px;margin:18px 0}
+.originals a{display:flex;align-items:center;gap:14px;border:1px solid #8380ad45;padding:12px;border-radius:22px;transition:box-shadow .17s}
+.originals a:hover{box-shadow:0 6px 26px #7978ae42}
+.originals img{width:42%;border-radius:15px;height:auto}.originals p{font-size:.92rem;margin:6px 0 10px}.originals h3{margin:0}.originals strong{color:var(--primary,inherit)}
+@media(max-width:500px){.originals a{display:block}.originals img{width:100%;margin-bottom:10px}}
+</style>

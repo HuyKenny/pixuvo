@@ -25,9 +25,11 @@ const t = i.t;
 const localised = i.lang !== 'en';
 // Hero games carry Pixuvo's own text per language: it replaces the partner text, and a localised page that has it
 // is indexable with hreflang between the languages that have it.
-const ed = g.editorial ?? null;
+const ed = g.editorial?.summary.trim() ? g.editorial : null;
+// Short play tips keep the current publisher blurb and controls. Credit those separately.
+const partnerGuide = !localised && ed && ed.faq.length === 0 && ed.summary === g.description.trim();
 const edLangs = g.editorialLangs ?? [];
-const indexable = !localised || !!ed;
+const indexable = !!ed || (!localised && Boolean(g.description.trim()) && !/play best classic game for kid and family/i.test(g.description));
 const description = ed ? '' : localised ? '' : g.description;
 const instructions = ed ? ed.howTo : localised ? '' : g.instructions;
 const catName = (c: { slug: string; name: string }) => i.cat(c.slug, c.name);
@@ -75,13 +77,9 @@ const ld = [{
   // Real votes on Pixuvo only, shown as "% liked" (0–100), and only with enough votes to mean something.
   ...(liked !== null ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: liked, bestRating: 100, worstRating: 0, ratingCount: votes } } : {}),
 }];
-// The game starts on page open: warm up the partner's frame host.
-const FRAME_HOST: Record<string, string> = { GameMonetize: 'https://html5.gamemonetize.co', GamePix: 'https://play.gamepix.com', Playgama: 'https://playgama.com', GameZipper: 'https://gamezipper.com', HTMLGames: 'https://cdn.htmlgames.com', GameFlare: 'https://distribution.gameflare.com' };
-const frameHost = g.providerName ? FRAME_HOST[g.providerName] : undefined;
 const data = { id: g.id, slug: g.slug, title: g.title, thumb: g.thumb, portrait, fit, ...(cat ? { cat: cat.slug } : {}) };
 ---
 <Base title={t('game.title', { title: g.title })} description={desc} path={path} ogImage={largeImage(g.thumb)} jsonLd={ld} noindex={!indexable} alternates={['en', ...edLangs.filter((l) => l !== 'en')]} ga={{ page_type: 'game', game_slug: g.slug, game_title: g.title.slice(0, 90), ...(cat ? { game_category: cat.slug } : {}), ...(g.providerName ? { provider: g.providerName } : {}) }}>
-  {frameHost && <link slot="head" rel="preconnect" href={frameHost} />}
   <div class="wrap game-page">
     <Breadcrumbs items={crumbs} />
     <div class="game-layout">
@@ -105,8 +103,8 @@ const data = { id: g.id, slug: g.slug, title: g.title, thumb: g.thumb, portrait,
             <img class="bg" src={g.thumb} alt="" width="320" height="240" referrerpolicy="no-referrer" />
             <div class="inner">
               <img class="cover" src={g.thumb} alt={t('game.cover', { title: g.title })} width="320" height="240" fetchpriority="high" referrerpolicy="no-referrer" />
-              <button type="button" class="play-btn" data-play hidden><Icon name="play" /> {t('game.playNow')}</button>
-              <p class="stage-msg" data-stage-msg><span class="loader" aria-hidden="true"></span>{t('game.loading')}</p>
+              <button type="button" class="play-btn" data-play><Icon name="play" /> {t('game.playNow')}</button>
+              <p class="stage-msg" data-stage-msg role="status" aria-live="polite"></p>
               <noscript><p class="stage-msg">{t('game.noJs')}</p></noscript>
             </div>
           </div>
@@ -144,9 +142,15 @@ const data = { id: g.id, slug: g.slug, title: g.title, thumb: g.thumb, portrait,
           </nav>
         )}
 
+        {!localised && (<nav class="chips guide-links" aria-label="Game guides">
+          <a class="chip" href="/guides/">Game guides</a>
+          {cat && <a class="chip" href={categoryPath(cat.slug)}>{i.catGames(cat.slug, cat.name).games}</a>}
+          <a class="chip" href="/originals/">Pixuvo Originals</a>
+        </nav>)}
         <section class="panel" aria-labelledby="about-h">
           <h2 id="about-h"><span class="panel-ico" aria-hidden="true">📄</span>{t('game.about', { title: g.title })}</h2>
-          {ed ? <div class="prose">{paragraphs(ed.summary).map((p) => <p>{p}</p>)}</div> : localised ? <div class="prose"><p>{intro}</p></div> : description ? <div class="prose"><p>{description}</p></div> : <p class="note">{t('game.noDescription')}</p>}
+          {partnerGuide && <p class="note">Description and instructions from {g.providerName || 'the game provider'}. Play tip by Pixuvo.</p>}
+          {ed ? <div class="prose">{paragraphs(ed.summary).map((p) => <p>{p}</p>)}</div> : localised ? <div class="prose"><p>{intro}</p></div> : description ? <div class="prose"><p>{description}</p></div> : <p class="note">{intro}</p>}
           <div class="tag-row">
             {g.categories.map((c, idx) => <Tag href={categoryPath(c.slug)} tone={tones[idx % tones.length]!} small>{catName(c)}</Tag>)}
             {styleLabel && <Tag tone="orange" small>{styleLabel}</Tag>}
@@ -160,7 +164,7 @@ const data = { id: g.id, slug: g.slug, title: g.title, thumb: g.thumb, portrait,
             {instructions && (
               <section class="panel" aria-labelledby="howto-h">
                 <h2 id="howto-h"><span class="panel-ico" aria-hidden="true">🎮</span>{t('game.howTo')}</h2>
-                <div class="prose">{paragraphs(instructions).map((p) => <p>{p}</p>)}</div>
+                <div class="prose" style="white-space:pre-line">{paragraphs(instructions).map((p) => <p>{p}</p>)}</div>
               </section>
             )}
             {controls.length > 0 && (

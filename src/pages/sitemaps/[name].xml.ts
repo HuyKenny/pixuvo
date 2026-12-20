@@ -1,14 +1,14 @@
 /**
  * Sitemaps contain only indexable canonical URLs with real lastmod dates.
  *   pages / categories / games-N             English
- *   priority                                 English; best + newest games, listed first so a low-authority domain gets them crawled first
+ *   priority                                 English editorial coverage for independent measurement
  *   {lang}-pages / {lang}-categories          every language, with hreflang alternates (xhtml:link)
  *   {lang}-games-1                           localised game pages with Pixuvo's own text (hero games; the rest are noindex)
  */
 import type { APIRoute } from 'astro';
 import { getLandings } from '../../lib/catalog';
 import { categoriesCached, q } from '../../lib/server/db';
-import { GAMES_PER_SITEMAP, PRIORITY_NEW, PRIORITY_TOP, day, esc, xml } from '../../lib/server/sitemap';
+import { GAMES_PER_SITEMAP, EN_GAMES, CONTENT_DATE, PRIORITY_SQL, day, esc, xml } from '../../lib/server/sitemap';
 import { MIN_CATEGORY_GAMES } from '../../lib/taxonomy';
 import { DEFAULT_LANG, LOCALES, OTHER_LANGS, localePath } from '../../i18n/locales';
 export const prerender = false;
@@ -18,7 +18,9 @@ const STATIC_PAGES: Array<[string, string]> = [
   ['/parents/', '2026-10-02'], ['/about/', '2026-10-02'], ['/contact/', '2026-10-02'], ['/privacy/', '2026-10-02'], ['/cookies/', '2026-10-02'], ['/terms/', '2026-10-02'], ['/copyright/', '2026-10-02'],
 ];
 // English-only editorial guides: no translations, so no hreflang alternates.
-const EN_GUIDES: Array<[string, string]> = [['/guides/history-games/', '2026-12-08']];
+const EN_GUIDES: Array<[string, string]> = [
+  ['/originals/', '2026-12-20'], ['/originals/glow-orchard/', '2026-12-20'], ['/originals/tide-courier/', '2026-12-20'],
+  ['/guides/', ''],['/guides/history-games/', '2026-12-08']];
 
 const abs = (p: string) => `https://pixuvo.com${esc(p)}`;
 const alternates = (path: string) =>
@@ -38,20 +40,14 @@ export const GET: APIRoute = async ({ params }) => {
   const db = q();
   if (kind === 'priority') {
     if (lang !== DEFAULT_LANG) return new Response('Not found', { status: 404 });
-    // Games are also in games-N; this tier only changes the order Google sees them in.
-    const rows = await db.all<{ slug: string; updated_at: string }>(
-      `SELECT slug, updated_at FROM games WHERE id IN (
-         SELECT id FROM (SELECT id FROM games WHERE status = 'published' ORDER BY rank_score DESC, id DESC LIMIT ${PRIORITY_TOP})
-         UNION SELECT id FROM (SELECT id FROM games WHERE status = 'published' ORDER BY added_at DESC, id DESC LIMIT ${PRIORITY_NEW})
-       ) ORDER BY rank_score DESC, id DESC`,
-    );
+    const rows = await db.all<{ slug: string; updated_at: string }>(PRIORITY_SQL);
     return urlset(rows.map((r) => url(lang, `/games/${r.slug}/`, day(r.updated_at), false)));
   }
   if (kind === 'games' && lang !== DEFAULT_LANG) {
     // Only localised pages with their own text are indexable; there are a few hundred per language at most.
     if (m[3] !== '1') return new Response('Not found', { status: 404 });
     const rows = await db.all<{ slug: string; updated_at: string }>(
-      "SELECT g.slug, e.updated_at FROM game_editorial e JOIN games g ON g.id = e.game_id WHERE e.lang = ? AND g.status = 'published' ORDER BY g.id LIMIT 5000",
+      "SELECT g.slug, e.updated_at FROM game_editorial e JOIN games g ON g.id = e.game_id WHERE e.lang = ? AND g.status = 'published' AND length(trim(e.summary))>0 ORDER BY g.id LIMIT 5000",
       [lang],
     );
     if (!rows.length) return new Response('Not found', { status: 404 });
@@ -76,7 +72,7 @@ export const GET: APIRoute = async ({ params }) => {
   const lo = (n - 1) * GAMES_PER_SITEMAP;
   const hi = n * GAMES_PER_SITEMAP;
   const rows = await db.all<{ id: number; slug: string; updated_at: string }>(
-    "SELECT id, slug, updated_at FROM games WHERE id > ? AND id <= ? AND status = 'published' ORDER BY id LIMIT ?",
+    `SELECT g.id, g.slug, ${CONTENT_DATE} AS updated_at ${EN_GAMES} AND g.id > ? AND g.id <= ? ORDER BY g.id LIMIT ?`,
     [lo, hi, GAMES_PER_SITEMAP],
   );
   if (!rows.length) return new Response('Not found', { status: 404 });

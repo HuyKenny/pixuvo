@@ -74,6 +74,20 @@ def finish(a):
             body = __import__("gzip").decompress(body)      # error responses come gzipped without the header
         if st == 404 and body:
             (out / "404.html").write_bytes(body)
+    manifest = out.parent / 'catalog.txt'
+    if manifest.exists():
+        missing = [url for url in manifest.read_text().splitlines() if not exists(out, url)]
+        # Retry isolated failed fetches on the primary renderer before refusing a broken deployment.
+        if len(missing) <= 100:
+            for path in missing:
+                st, _, body = zmraz.fetch(a.base.rstrip("/") + path)
+                if st == 200 and b"<head>" in body and path.encode() in body:
+                    target = out / path.lstrip("/") / "index.html"
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(body)
+            missing = [url for url in missing if not exists(out, url)]
+        if missing:
+            sys.exit(f"missing {len(missing)} published games, first {missing[:3]}")
     random_pages(out, client)
     safety_404(out)
     (out / "_headers").write_text(HEADERS)

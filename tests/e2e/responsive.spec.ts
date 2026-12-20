@@ -15,7 +15,8 @@ for (const width of [360, 390, 768, 1440]) {
     await page.waitForURL(/\/games\/[a-z0-9-]+\/$/);
     await page.waitForLoadState('domcontentloaded');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-    // The game starts by itself and fills the stage.
+    await page.locator('[data-play]').click();
+    await expect(page.locator('#stage iframe')).toBeVisible();
     const stage = (await page.locator('#stage').boundingBox())!;
     const frame = (await page.locator('#stage iframe').boundingBox())!;
     expect(Math.abs(frame.width - stage.width), `iframe width @${width}`).toBeLessThan(2);
@@ -116,6 +117,8 @@ test('phones: game pages never get wider than the screen; the game fits the scre
     const fit = await page.locator('#stage').getAttribute('data-fit');
     if (fit === 'portrait' || fit === 'any') {
       checkedPortrait = true;
+      await page.locator('[data-play]').click();
+      await expect(page.locator('#stage iframe')).toBeVisible();
       const stage = (await page.locator('#stage').boundingBox())!;
       // After the automatic scroll the whole stage is above the tab bar.
       await expect.poll(async () => page.evaluate(() => document.getElementById('stage')!.getBoundingClientRect().bottom)).toBeLessThanOrEqual(780 - 55);
