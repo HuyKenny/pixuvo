@@ -119,8 +119,10 @@ pnpm exec tsx scripts/i18n-audit.ts --langs cs,de        # English left on local
 ```
 * Search engines: GSC property `sc-domain:pixuvo.com` (service account is owner, sitemap submitted), Bing Webmaster
   (sitemap submitted), IndexNow daily from the sync workflow (`scripts/indexnow.ts`, key file in `public/`; the Pi cron was switched off on 9. 10. and nothing replaced it until 22. 10.).
-  `sitemaps/priority.xml` (top 1 000 by rank + 500 newest, English) is listed first in the sitemap index so a DR≈0 domain gets its best pages crawled first.
-  Seznam Webmaster needs a key the owner creates at reporter.seznam.cz/wm.
+  `sitemaps/priority.xml` is a measurement group of up to 1,000 published English games with a description, instructions and a Pixuvo tip. Full guides with FAQs come first, followed by search volume, rank and ID. Sitemap order does not guarantee crawling or inclusion.
+* Each release runs `scripts/static/catalog.py` on the local copy after partner sync. Original short tips in `data/play-tips/` supplement provider text. A full English guide in D1 takes precedence. The generated private play manifest includes every published English game, including those excluded from public sitemaps. Check the build log for counts and compare the XML with the guide directory after deploying.
+* To add a short tip, use a dated JSON file in that folder with entries keyed by the game's slug. Check the source, objective and controls first. Run the tests and verify that the tip appears on the static English detail. The source must still be active and have a substantive description and instructions.
+* Seznam Webmaster needs a key the owner creates at reporter.seznam.cz/wm.
 * Never set noindex on URLs that have GSC impressions (new site: deindexing, not crawl-budget savings).
 
 ## Watchdog (added 2026-10-14)

@@ -18,6 +18,14 @@ Cloudflare Workers + Static Assets with a D1 catalog.
 | [CREDENTIALS_REQUIRED.md](CREDENTIALS_REQUIRED.md) | access that is still missing (never values) |
 | [TASKS.md](TASKS.md) | acceptance criteria and their state |
 
+## Play the original puzzles
+
+Try [Glow Orchard](https://pixuvo.com/originals/glow-orchard/) to solve a grid of lights or
+[Tide Courier](https://pixuvo.com/originals/tide-courier/) to plan a route between islands.
+Both run entirely in the browser. The [puzzle notes](docs/originals.md) include gameplay screenshots,
+the algorithms behind the hints and shortest solutions for all 24 boards.
+Explore the [puzzle category](https://pixuvo.com/puzzle-games/) and [guide directory](https://pixuvo.com/guides/) for related games.
+
 ## Requirements
 
 Node ≥ 22.12, pnpm 11 (`corepack enable`). Wrangler is a dev dependency.
@@ -66,5 +74,7 @@ build fails, and runtime pages read only D1.
 
 ## Deploy
 
-`pnpm deploy` locally, or the **Sync and publish** GitHub workflow (daily via cron-job.org, on push to `main`,
-or "Request sync" in the admin). Rollback: `wrangler rollback` to the previous Worker version — see OPERATIONS.md.
+The **Sync and publish** workflow runs a full partner sync on Mondays and Thursdays at 03:20 UTC.
+Use the manual quick option or change `scripts/static/release.txt` on main to explicitly release a
+template or content change. A quick release renders from the current D1 export without importing feeds.
+See [operations](OPERATIONS.md) for catalog checks.
