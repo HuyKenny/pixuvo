@@ -244,6 +244,15 @@ export async function filterGames(q: Q, f: FilterInput, pageSize: number = SITE.
   // No filter, only category/sort/page (the static listings page with #page=N): the count is already known, so no
   // count query and no cap — the pager reaches the same last page as the server-rendered one.
   const known = where.length ? null : f.cat ? f.cat.count : Number((await getSetting(q, 'published_count')) ?? 0) || null;
+  // Reuse directory boundaries for unfiltered A-Z pagination in the API.
+  // A filtered or differently sized page cannot use the catalog's offsets.
+  if (known !== null && !f.cat && f.sort === 'az' && f.page > 1 && pageSize === SITE.pageSize) {
+    const bounds = parseBounds(await getSetting(q, 'dir_bounds'));
+    if (bounds.length === Math.ceil(known / pageSize) && bounds[f.page - 1]) {
+      const result = await directoryPage(q, bounds, known, f.page, pageSize);
+      return { ...result, pages: Math.min(SITE.maxCategoryPages, result.pages), capped: false };
+    }
+  }
   const [rows, cnt] = await Promise.all([
     q.all<CardRow>(`SELECT ${CARD_COLS} ${base.replace('WHERE', `${CARD_JOIN} WHERE`)} ORDER BY ${order} LIMIT ? OFFSET ?`, [...baseParams, pageSize, (f.page - 1) * pageSize]),
     known !== null ? Promise.resolve([{ n: known }]) : q.all<{ n: number }>(`SELECT count(*) AS n FROM (SELECT 1 ${base} LIMIT ${CAP + 1})`, baseParams),
