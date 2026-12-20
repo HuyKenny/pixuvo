@@ -46,7 +46,10 @@ import sqlite3, sys
 c = sqlite3.connect(sys.argv[1])
 rows = c.execute("SELECT name, sql FROM sqlite_master WHERE type='table'").fetchall()
 virt = [n for n, s in rows if (s or "").upper().startswith("CREATE VIRTUAL")]
-print(" ".join(n for n, s in rows if n not in virt and not any(n.startswith(v + "_") for v in virt)
+# These private rows are only needed by the live API/admin. Static cards use
+# games.rating_up/down. Keep both tables empty in the local baseline and diff.
+skip = {"admin_audit_log", "ratings"}
+print(" ".join(n for n, s in rows if n not in skip and n not in virt and not any(n.startswith(v + "_") for v in virt)
                and not n.startswith(("sqlite_", "_cf_", "d1_migrations"))))
 EOF
 )
@@ -72,6 +75,13 @@ if [[ $MODE == full ]]; then
   endstep
   step "push changed rows to D1"
   python3 -c "import sqlite3,sys; sqlite3.connect(sys.argv[1]).execute('PRAGMA wal_checkpoint(TRUNCATE)')" "$SQLITE"
+  # Fail closed if future import code starts writing either API-only table.
+  python3 - "$SQLITE" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+if db.execute("SELECT EXISTS(SELECT 1 FROM admin_audit_log) OR EXISTS(SELECT 1 FROM ratings)").fetchone()[0]:
+    sys.exit("Unexpected writes to API-only tables; refusing to sync")
+PY
   python3 scripts/static/d1-push.py "$WORK/before.sqlite" "$SQLITE" --out "$WORK/push.sql" --max-writes "$MAX_WRITES"
   if [[ -s "$WORK/push.sql" ]]; then
     $WR d1 execute "$DB_NAME" --remote --file "$WORK/push.sql" -y > "$WORK/push.log" 2>&1 || { tail -20 "$WORK/push.log"; exit 1; }
