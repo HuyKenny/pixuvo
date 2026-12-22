@@ -90,6 +90,7 @@ def finish(a):
             sys.exit(f"missing {len(missing)} published games, first {missing[:3]}")
     random_pages(out, client)
     safety_404(out)
+    legacy_redirects(out)
     (out / "_headers").write_text(HEADERS)
     fix_links(out)
 
@@ -160,6 +161,37 @@ def safety_404(out):
     h = f.read_text(encoding="utf-8")
     if "location.replace(m[1]+location.search" not in h:
         f.write_text(h.replace("<head>", "<head>" + js, 1), encoding="utf-8")
+
+
+def legacy_redirects(out):
+    """301s for dead URLs crawlers still request (scripts/static/legacy-404.txt), resolved against this build: a page
+    that exists again is skipped (Cloudflare applies _redirects before assets, so a rule would shadow it); a localized
+    game page -> the English game page, else the language's /games/; /x/page/N/ -> /x/. Written first in _redirects
+    (Cloudflare drops rules after the 2 000th)."""
+    src = Path(__file__).with_name("legacy-404.txt")
+    if not src.exists():
+        return
+    rules = []
+    for path in (l.strip() for l in src.read_text().splitlines()):
+        if not path or path.startswith("#") or exists(out, path):
+            continue
+        t = None
+        m = re.match(r"^/(" + LANG_RE + r")/games/([a-z0-9-]+)/$", path)
+        if m:
+            t = next((u for u in (f"/games/{m.group(2)}/", f"/{m.group(1)}/games/", "/games/") if exists(out, u)), None)
+        else:
+            m = re.match(r"^(/.+/)page/\d+/$", path)
+            if m and exists(out, m.group(1)):
+                t = m.group(1)
+        if t:
+            rules.append(f"{path} {t} 301")
+    red = out / "_redirects"
+    mine = {r.split()[0] for r in rules}
+    rest = [l for l in (red.read_text().splitlines() if red.exists() else []) if l.strip() and l.split()[0] not in mine]
+    if len(rules) + len(rest) > 2000:
+        sys.exit(f"_redirects: {len(rules)} legacy + {len(rest)} crawl rules > 2000 (Cloudflare would drop the rest)")
+    red.write_text("\n".join(rules + rest) + "\n")
+    print(f"legacy redirects: {len(rules)} rules")
 
 
 def fix_links(out):
